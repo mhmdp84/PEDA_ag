@@ -139,26 +139,16 @@ function render(){
     ctx.drawImage(off,0,0);
   }
 
-  // Draw the frame and apply the same subtle veil to the full logo-card silhouette.
+  // Apply one uniform dark glass veil across the entire logo-card silhouette.
+  // The same mask and opacity cover both the photo area and the frame area.
   ctx.drawImage(fc,0,0);
   cardTctx.clearRect(0,0,W,H);
-  cardTctx.fillStyle='rgba(0,0,0,.22)';
+  cardTctx.fillStyle='rgba(0,0,0,.32)';
   cardTctx.fillRect(1470,790,350,290);
   cardTctx.globalCompositeOperation='destination-in';
   cardTctx.drawImage(cardMask,0,0);
   cardTctx.globalCompositeOperation='source-over';
   ctx.drawImage(cardTint,0,0);
-
-  // Match the lower card area to the selected frame color, using the default navy
-  // as the darkness reference instead of applying the same black opacity to every hue.
-  const base=hex(col.c),factor=.5;
-  cardLTctx.clearRect(0,0,W,H);
-  cardLTctx.fillStyle='rgb('+Math.round(base[0]*factor)+','+Math.round(base[1]*factor)+','+Math.round(base[2]*factor)+')';
-  cardLTctx.fillRect(1470,WIN.y+WIN.h,350,H-(WIN.y+WIN.h));
-  cardLTctx.globalCompositeOperation='destination-in';
-  cardLTctx.drawImage(cardMask,0,0);
-  cardLTctx.globalCompositeOperation='source-over';
-  ctx.drawImage(cardLowerTint,0,0);
 }
 function setColor(c){
   col=c;tintFrame();
