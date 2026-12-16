@@ -151,7 +151,7 @@ function render(){
 
   // Match the lower card area to the selected frame color, using the default navy
   // as the darkness reference instead of applying the same black opacity to every hue.
-  const base=hex(col.c),factor=.75;
+  const base=hex(col.c),factor=.5;
   cardLTctx.clearRect(0,0,W,H);
   cardLTctx.fillStyle='rgb('+Math.round(base[0]*factor)+','+Math.round(base[1]*factor)+','+Math.round(base[2]*factor)+')';
   cardLTctx.fillRect(1470,WIN.y+WIN.h,350,H-(WIN.y+WIN.h));
