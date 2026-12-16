@@ -79,12 +79,21 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas');off.width=W;off.height=H;const octx=off.getContext('2d');
 const fc=document.createElement('canvas');fc.width=W;fc.height=H;const fctx=fc.getContext('2d');
 const cardBlur=document.createElement('canvas');cardBlur.width=W;cardBlur.height=H;const cardBctx=cardBlur.getContext('2d');
+const cardMask=document.createElement('canvas');cardMask.width=W;cardMask.height=H;const cardMctx=cardMask.getContext('2d');
+const cardTint=document.createElement('canvas');cardTint.width=W;cardTint.height=H;const cardTctx=cardTint.getContext('2d');
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 let mask,orig,T,photo=null,zoom=1,ox=0,oy=0,col=COLORS[0];
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 
 function prepFrame(img){
   fctx.drawImage(img,0,0);orig=fctx.getImageData(0,0,W,H);
+  // Use the frame PNG's own translucent pixels as the exact logo-card silhouette.
+  const md=cardMctx.createImageData(W,H),m=md.data,fd=orig.data;
+  for(let y=790;y<H;y++)for(let x=1470;x<1820;x++){
+    const i=(y*W+x)*4,a=fd[i+3];
+    if(a>0&&a<250){m[i]=m[i+1]=m[i+2]=255;m[i+3]=255;}
+  }
+  cardMctx.putImageData(md,0,0);
   const d=orig.data,n=W*H;T=new Float32Array(n);
   const dx=[-237,-227,-159],dd=dx[0]*dx[0]+dx[1]*dx[1]+dx[2]*dx[2];
   for(let i=0;i<n;i++){
@@ -121,32 +130,25 @@ function render(){
     octx.globalCompositeOperation='destination-in';octx.drawImage(mask,0,0);
     ctx.drawImage(off,0,0);
   }
-  // Rebuild the logo-card backdrop from the current frame color/photo:
-  // blur it, clip to the card shape, then add a subtle black translucent veil.
-  // The original frame/logo is composited last and remains completely untouched.
-  const card={x:1495,y:800,w:305,h:280,r:32};
+  // Blur the live background and apply it only inside the exact translucent
+  // silhouette of the logo card from the frame PNG (not a guessed rectangle).
   cardBctx.clearRect(0,0,W,H);
   cardBctx.save();
   cardBctx.filter='blur(22px)';
   cardBctx.drawImage(cv,0,0);
   cardBctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(card.x+card.r,card.y);
-  ctx.lineTo(card.x+card.w-card.r,card.y);
-  ctx.quadraticCurveTo(card.x+card.w,card.y,card.x+card.w,card.y+card.r);
-  ctx.lineTo(card.x+card.w,card.y+card.h-card.r);
-  ctx.quadraticCurveTo(card.x+card.w,card.y+card.h,card.x+card.w-card.r,card.y+card.h);
-  ctx.lineTo(card.x+card.r,card.y+card.h);
-  ctx.quadraticCurveTo(card.x,card.y+card.h,card.x,card.y+card.h-card.r);
-  ctx.lineTo(card.x,card.y+card.r);
-  ctx.quadraticCurveTo(card.x,card.y,card.x+card.r,card.y);
-  ctx.closePath();
-  ctx.clip();
+  cardBctx.globalCompositeOperation='destination-in';
+  cardBctx.drawImage(cardMask,0,0);
+  cardBctx.globalCompositeOperation='source-over';
   ctx.drawImage(cardBlur,0,0);
-  ctx.fillStyle='rgba(0,0,0,.22)';
-  ctx.fillRect(card.x,card.y,card.w,card.h);
-  ctx.restore();
+  // Add a subtle black veil using that same exact silhouette, including its bottom.
+  cardTctx.clearRect(0,0,W,H);
+  cardTctx.fillStyle='rgba(0,0,0,.24)';
+  cardTctx.fillRect(1470,790,350,290);
+  cardTctx.globalCompositeOperation='destination-in';
+  cardTctx.drawImage(cardMask,0,0);
+  cardTctx.globalCompositeOperation='source-over';
+  ctx.drawImage(cardTint,0,0);
   ctx.drawImage(fc,0,0);
 }
 function setColor(c){
