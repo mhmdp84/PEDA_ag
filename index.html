@@ -81,6 +81,7 @@ const fc=document.createElement('canvas');fc.width=W;fc.height=H;const fctx=fc.g
 const cardBlur=document.createElement('canvas');cardBlur.width=W;cardBlur.height=H;const cardBctx=cardBlur.getContext('2d');
 const cardMask=document.createElement('canvas');cardMask.width=W;cardMask.height=H;const cardMctx=cardMask.getContext('2d');
 const cardTint=document.createElement('canvas');cardTint.width=W;cardTint.height=H;const cardTctx=cardTint.getContext('2d');
+const cardLowerTint=document.createElement('canvas');cardLowerTint.width=W;cardLowerTint.height=H;const cardLTctx=cardLowerTint.getContext('2d');
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 let mask,orig,T,photo=null,zoom=1,ox=0,oy=0,col=COLORS[0];
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
@@ -153,6 +154,15 @@ function render(){
   // darkened by exactly the same amount as the part over the photo.
   ctx.drawImage(fc,0,0);
   ctx.drawImage(cardTint,0,0);
+  // Extra darkening only where the logo card extends below the photo window
+  // and sits over the colored outer frame.
+  cardLTctx.clearRect(0,0,W,H);
+  cardLTctx.fillStyle='rgba(0,0,0,.20)';
+  cardLTctx.fillRect(1470,WIN.y+WIN.h,350,H-(WIN.y+WIN.h));
+  cardLTctx.globalCompositeOperation='destination-in';
+  cardLTctx.drawImage(cardMask,0,0);
+  cardLTctx.globalCompositeOperation='source-over';
+  ctx.drawImage(cardLowerTint,0,0);
 }
 function setColor(c){
   col=c;tintFrame();
