@@ -148,8 +148,11 @@ function render(){
   cardTctx.globalCompositeOperation='destination-in';
   cardTctx.drawImage(cardMask,0,0);
   cardTctx.globalCompositeOperation='source-over';
-  ctx.drawImage(cardTint,0,0);
+  // Composite the frame artwork first, then apply the same black veil over
+  // the whole translucent card silhouette so the part over the frame is
+  // darkened by exactly the same amount as the part over the photo.
   ctx.drawImage(fc,0,0);
+  ctx.drawImage(cardTint,0,0);
 }
 function setColor(c){
   col=c;tintFrame();
