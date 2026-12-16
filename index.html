@@ -78,6 +78,7 @@ const COLORS=[{n:'سرمه‌ای',c:'#121c60',c2:'#2a3a9a'},{n:'آبی',c:'#0d4
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas');off.width=W;off.height=H;const octx=off.getContext('2d');
 const fc=document.createElement('canvas');fc.width=W;fc.height=H;const fctx=fc.getContext('2d');
+const cardBlur=document.createElement('canvas');cardBlur.width=W;cardBlur.height=H;const cardBctx=cardBlur.getContext('2d');
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 let mask,orig,T,photo=null,zoom=1,ox=0,oy=0,col=COLORS[0];
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
@@ -120,11 +121,31 @@ function render(){
     octx.globalCompositeOperation='destination-in';octx.drawImage(mask,0,0);
     ctx.drawImage(off,0,0);
   }
-  // Subtle black translucent veil on the lower logo-card background.
-  // The frame artwork is drawn afterward, keeping its white logo/text crisp.
+  // Rebuild the logo-card backdrop from the current frame color/photo:
+  // blur it, clip to the card shape, then add a subtle black translucent veil.
+  // The original frame/logo is composited last and remains completely untouched.
+  const card={x:1495,y:800,w:305,h:280,r:32};
+  cardBctx.clearRect(0,0,W,H);
+  cardBctx.save();
+  cardBctx.filter='blur(22px)';
+  cardBctx.drawImage(cv,0,0);
+  cardBctx.restore();
   ctx.save();
-  ctx.fillStyle='rgba(0,0,0,.18)';
-  ctx.fillRect(1495,900,305,100);
+  ctx.beginPath();
+  ctx.moveTo(card.x+card.r,card.y);
+  ctx.lineTo(card.x+card.w-card.r,card.y);
+  ctx.quadraticCurveTo(card.x+card.w,card.y,card.x+card.w,card.y+card.r);
+  ctx.lineTo(card.x+card.w,card.y+card.h-card.r);
+  ctx.quadraticCurveTo(card.x+card.w,card.y+card.h,card.x+card.w-card.r,card.y+card.h);
+  ctx.lineTo(card.x+card.r,card.y+card.h);
+  ctx.quadraticCurveTo(card.x,card.y+card.h,card.x,card.y+card.h-card.r);
+  ctx.lineTo(card.x,card.y+card.r);
+  ctx.quadraticCurveTo(card.x,card.y,card.x+card.r,card.y);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(cardBlur,0,0);
+  ctx.fillStyle='rgba(0,0,0,.22)';
+  ctx.fillRect(card.x,card.y,card.w,card.h);
   ctx.restore();
   ctx.drawImage(fc,0,0);
 }
