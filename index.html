@@ -157,7 +157,10 @@ function render(){
   // Extra darkening only where the logo card extends below the photo window
   // and sits over the colored outer frame.
   cardLTctx.clearRect(0,0,W,H);
-  cardLTctx.fillStyle='rgba(0,0,0,.20)';
+  // Darken only the logo-card portion that lies on the colored outer frame.
+  // A black translucent overlay preserves the selected hue (red stays dark red,
+  // green stays dark green, etc.) instead of turning the area gray/black.
+  cardLTctx.fillStyle='rgba(0,0,0,.42)';
   cardLTctx.fillRect(1470,WIN.y+WIN.h,350,H-(WIN.y+WIN.h));
   cardLTctx.globalCompositeOperation='destination-in';
   cardLTctx.drawImage(cardMask,0,0);
