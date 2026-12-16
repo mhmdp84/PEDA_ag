@@ -143,7 +143,7 @@ function render(){
   // The same mask and opacity cover both the photo area and the frame area.
   ctx.drawImage(fc,0,0);
   cardTctx.clearRect(0,0,W,H);
-  cardTctx.fillStyle='rgba(0,0,0,.32)';
+  cardTctx.fillStyle='rgba(0,0,0,.50)';
   cardTctx.fillRect(1470,790,350,290);
   cardTctx.globalCompositeOperation='destination-in';
   cardTctx.drawImage(cardMask,0,0);
