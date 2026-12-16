@@ -115,8 +115,11 @@ function render(){
   if(!orig)return;
   drawBase(ctx);
   if(photo){
+    // Keep the masked softened area in the selected frame hue, slightly darker.
     octx.globalCompositeOperation='source-over';octx.clearRect(0,0,W,H);
-    octx.filter='blur('+BLUR+'px)';octx.drawImage(cv,0,0);octx.filter='none';
+    const rgb=hex(col.c), shade=0.88;
+    octx.fillStyle='rgb('+rgb.map(v=>Math.round(v*shade)).join(',')+')';
+    octx.fillRect(0,0,W,H);
     octx.globalCompositeOperation='destination-in';octx.drawImage(mask,0,0);
     ctx.drawImage(off,0,0);
   }
