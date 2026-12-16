@@ -138,41 +138,16 @@ function render(){
     octx.globalCompositeOperation='destination-in';octx.drawImage(mask,0,0);
     ctx.drawImage(off,0,0);
   }
-  // Blur the live background and apply it only inside the exact translucent
-  // silhouette of the logo card from the frame PNG (not a guessed rectangle).
-  cardBctx.clearRect(0,0,W,H);
-  cardBctx.save();
-  cardBctx.filter='blur(22px)';
-  cardBctx.drawImage(cv,0,0);
-  cardBctx.restore();
-  cardBctx.globalCompositeOperation='destination-in';
-  cardBctx.drawImage(cardMask,0,0);
-  cardBctx.globalCompositeOperation='source-over';
-  ctx.drawImage(cardBlur,0,0);
-  // Add a subtle black veil using that same exact silhouette, including its bottom.
+
+  // Draw the frame first, then apply one uniform dark veil to the full logo-card silhouette.
+  ctx.drawImage(fc,0,0);
   cardTctx.clearRect(0,0,W,H);
-  cardTctx.fillStyle='rgba(0,0,0,.24)';
+  cardTctx.fillStyle='rgba(0,0,0,.22)';
   cardTctx.fillRect(1470,790,350,290);
   cardTctx.globalCompositeOperation='destination-in';
   cardTctx.drawImage(cardMask,0,0);
   cardTctx.globalCompositeOperation='source-over';
-  // Composite the frame artwork first, then apply the same black veil over
-  // the whole translucent card silhouette so the part over the frame is
-  // darkened by exactly the same amount as the part over the photo.
-  ctx.drawImage(fc,0,0);
   ctx.drawImage(cardTint,0,0);
-  // Extra darkening only where the logo card extends below the photo window
-  // and sits over the colored outer frame.
-  cardLTctx.clearRect(0,0,W,H);
-  // Darken only the logo-card portion that lies on the colored outer frame.
-  // A black translucent overlay preserves the selected hue (red stays dark red,
-  // green stays dark green, etc.) instead of turning the area gray/black.
-  cardLTctx.fillStyle='rgba(0,0,0,.42)';
-  cardLTctx.fillRect(1470,WIN.y+WIN.h,350,H-(WIN.y+WIN.h));
-  cardLTctx.globalCompositeOperation='destination-in';
-  cardLTctx.drawImage(cardMask,0,0);
-  cardLTctx.globalCompositeOperation='source-over';
-  ctx.drawImage(cardLowerTint,0,0);
 }
 function setColor(c){
   col=c;tintFrame();
