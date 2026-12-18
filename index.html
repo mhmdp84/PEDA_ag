@@ -67,7 +67,7 @@ textarea:focus{outline:2px solid #d5d6da;outline-offset:2px}
   <div class="ttl"><h1>ایجنت ساخت محتوای بصری تربیت بدنی</h1><p>دانشگاه علوم پزشکی جندی‌شاپور اهواز</p></div>
   <div class="logo"><canvas id="hl" width="320" height="320" role="img" aria-label="لوگوی دانشگاه علوم پزشکی جندی‌شاپور اهواز"></canvas></div>
  </header>
- <nav class="tabs" id="tabs"><button class="tab on" data-m="rect">قاب مستطیلی · ۱۶:۹</button><button class="tab" data-m="sq">قاب مربعی · ۱:۱</button><button class="tab" data-m="story">قاب استوری · ۹:۱۶</button></nav>
+ <nav class="tabs" id="tabs"><button class="tab on" data-m="rect">قاب مستطیلی · ۱۶:۹</button><button class="tab" data-m="sq">قاب مربعی · ۱:۱</button><button class="tab" data-m="story">قاب استوری · ۹:۱۶</button><button class="tab" data-m="rep">گزارش تصویری · ۱۶:۹</button></nav>
  <div class="work" id="work">
  <main class="stage"><div class="cw"><canvas id="c" width="1920" height="1080"></canvas>
   <div class="empty" id="empty"><div>عکس را اینجا بکشید یا کلیک کنید<small>JPG · PNG · WEBP</small></div></div></div></main>
@@ -81,7 +81,7 @@ textarea:focus{outline:2px solid #d5d6da;outline-offset:2px}
  </div>
  <p class="hint" id="hint" style="visibility:hidden">برای جابه‌جایی عکس، روی تصویر بکشید.</p>
  <div class="bar">
-  <div class="grp"><span>رنگ قاب</span><div class="sw" id="sw"></div></div>
+  <div class="grp" id="cg"><span>رنگ قاب</span><div class="sw" id="sw"></div></div>
   <div class="grp"><span>بزرگ‌نمایی</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></div>
   <button class="btn" id="reset">بازنشانی</button>
   <div class="sp"></div>
@@ -96,13 +96,13 @@ const COLORS=[{"n": "آبی", "a": "rgb(8,22,69)", "b": "rgb(11,16,101)"}, {"n":
 // Geometry measured from the reference frames. box: slanted top edge (yl at left, yr at right), rounded top corners, bleeds off the bottom.
 const MODES={
  rect:{W:1920,H:1080,out:[54,39,1812,958],r:70,blur:17,box:{L:1381,R:1791,yl:859,yr:841,r:30},peda:[1579,895,178,132],uni:[1415,885,135,135],hd:HR},
- story:{W:1080,H:1920},
+ story:{W:1080,H:1920},rep:{W:1920,H:1080},
  sq:{W:1080,H:1080,out:[35,40,1010,940],r:52,blur:12,box:{L:727.5,R:1022,yl:916.5,yr:903,r:26},peda:[868,938,129,94],uni:[752,930,95,97],hd:HS}
 };
 const BW=3,cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),octx=off.getContext('2d');
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
-const st={story:{photo:null,zoom:1,ox:0,oy:0,ci:0},rect:{photo:null,zoom:1,ox:0,oy:0,ci:0},sq:{photo:null,zoom:1,ox:0,oy:0,ci:0}};
+const st={rep:{photo:null,zoom:1,ox:0,oy:0,ci:0},story:{photo:null,zoom:1,ox:0,oy:0,ci:0},rect:{photo:null,zoom:1,ox:0,oy:0,ci:0},sq:{photo:null,zoom:1,ox:0,oy:0,ci:0}};
 let mode='rect',IM={};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function boxPath(g,b,H,close){const sl=(b.yl-b.yr)/(b.R-b.L);g.beginPath();g.moveTo(b.L,H+4);g.lineTo(b.L,b.yl+b.r);g.arcTo(b.L,b.yl,b.L+b.r,b.yl-sl*b.r,b.r);g.arcTo(b.R,b.yr,b.R,b.yr+b.r,b.r);g.lineTo(b.R,H+4);if(close)g.closePath()}
@@ -116,6 +116,7 @@ function bgGrad(g,W,H,c,p){const gr=g.createLinearGradient(-p,-p,W+p,H+p);gr.add
 function render(){
  if(mode==='story')return renderStory();
  empty.style.inset='';empty.style.left=empty.style.top=empty.style.width=empty.style.height='';
+ if(mode==='rep')return renderRep();
  const M=MODES[mode],S=st[mode],{W,H}=M,g=ctx,c=COLORS[S.ci],[x,y,w,h]=M.out;
  g.clearRect(0,0,W,H);g.fillStyle=bgGrad(g,W,H,c,0);g.fillRect(0,0,W,H);
  g.save();rr(g,x+BW,y+BW,w-2*BW,h-2*BW,M.r-BW);g.clip();
@@ -175,6 +176,11 @@ function renderStory(){
  glass(box,H,W,10,(o,p)=>o.drawImage(IM.sb[S.ci],0,0,W+2*p,H+2*p));
  contain(g,IM.peda,[449,bt+38,183,145]);
 }
+function renderRep(){const g=ctx,S=st.rep,W=1920,H=1080;g.clearRect(0,0,W,H);
+ if(S.photo){const ph=S.photo,s=Math.max(W/ph.width,H/ph.height)*S.zoom,dw=ph.width*s,dh=ph.height*s,mx=(dw-W)/2,my=(dh-H)/2;
+  S.ox=Math.max(-mx,Math.min(mx,S.ox));S.oy=Math.max(-my,Math.min(my,S.oy));g.imageSmoothingQuality='high';g.drawImage(ph,W/2-dw/2+S.ox,H/2-dh/2+S.oy,dw,dh)}else{g.fillStyle='#1b1c20';g.fillRect(0,0,W,H)}
+ g.fillStyle='rgba(86,86,86,.659)';g.fillRect(0,804,333,134);
+ contain(g,IM.uni,[45,818,98,102]);contain(g,IM.peda,[166,826,131,95])}
 function glass(box,H,W,blur,padFn){const p=Math.ceil(blur*3),g=ctx;off.width=W+2*p;off.height=H+2*p;padFn(octx,p);octx.drawImage(cv,p,p);
  const bl=document.createElement('canvas');bl.width=off.width;bl.height=off.height;const bx=bl.getContext('2d');bx.filter='blur('+blur+'px)';bx.drawImage(off,0,0);
  g.save();boxPath(g,box,H,true);g.clip();g.drawImage(bl,-p,-p);g.fillStyle='rgba(32,32,32,.659)';g.fillRect(0,0,W,H+8);g.restore();
@@ -183,7 +189,7 @@ const sw=document.getElementById('sw'),zoomEl=document.getElementById('zoom'),dl
 const colorsOf=()=>mode==='story'?SC:COLORS;
 function buildSw(){sw.innerHTML='';colorsOf().forEach((c,i)=>{const b=document.createElement('button');b.style.background='linear-gradient(135deg,'+c.a+','+c.b+')';b.title=c.n;b.setAttribute('aria-label',c.n);b.onclick=()=>{st[mode].ci=i;sync();render()};sw.appendChild(b)})}
 function sync(){const S=st[mode],has=!!S.photo;[...sw.children].forEach((b,i)=>b.classList.toggle('on',i===S.ci));zoomEl.value=S.zoom;dlJ.disabled=dlP.disabled=!has;empty.style.display=has?'none':'grid';hint.style.visibility=has?'visible':'hidden'}
-function setMode(m){mode=m;work.classList.toggle('story',m==='story');buildSw();cv.width=MODES[m].W;cv.height=MODES[m].H;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));sync();render()}
+function setMode(m){mode=m;work.classList.toggle('story',m==='story');document.getElementById('cg').style.display=m==='rep'?'none':'';buildSw();cv.width=MODES[m].W;cv.height=MODES[m].H;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));sync();render()}
 document.getElementById('tabs').onclick=e=>{const t=e.target.closest('.tab');if(t&&t.dataset.m!==mode)setMode(t.dataset.m)};
 function fromFile(f){if(f&&f.type.startsWith('image/'))load(URL.createObjectURL(f)).then(i=>{const S=st[mode];S.photo=i;S.zoom=1;S.ox=S.oy=0;sync();render()})}
 empty.onclick=()=>fileEl.click();fileEl.onchange=e=>{fromFile(e.target.files[0]);fileEl.value=''};
